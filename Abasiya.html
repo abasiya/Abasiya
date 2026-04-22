@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      نظام الحضور والمحاضرات - معهد العباسية
+    </title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js">
+    </script>
+    <style>
+      /* التنسيقات العامة */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #2c5aa0, #3a6bc5);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* شعار الوزارة */
+        .ministry-logo {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px 0;
+        }
+        
+        .ministry-logo img {
+            height: 80px;
+            max-width: 100%;
+        }
+        
+        /* تنسيقات قسم تسجيل الدخول */
+        .login-section {
+            background: white;
+            color: #333;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .login-section h1 {
+            margin-bottom: 20px;
+            font-size: 28px;
+            color: #1e3c72;
+        }
+        
+        .login-section p {
+            color: #555;
+            margin-bottom: 20px;
+        }
+        
+        .login-section .info-note {
+            background-color: #e8f4fd;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-size: 14px;
+            color: #1e3c72;
+            border-right: 3px solid #2a5298;
+        }
+        
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+            text-align: right;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            background-color: #f9f9f9;
+        }
+        
+        .login-btn {
+            background-color: #ff9800;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: bold;
+        }
+        
+        .login-btn:hover {
+            background-color: #f57c00;
+        }
+        
+        .error-message {
+            color: #ff6b6b;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        /* تنسيقات جدول المحاضرات */
+        .schedule-section {
+            display: none;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .student-info {
+            background-color: #e8f4fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            border-right: 5px solid #2a5298;
+        }
+        
+        .student-info h2 {
+            color: #1e3c72;
+            margin-bottom: 5px;
+        }
+        
+        .academic-year {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 20px;
+            color: #1e3c72;
+            font-weight: bold;
+        }
+        
+        .attendance-indicator {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 15px 0;
+        }
+        
+        .attendance-text {
+            margin-right: 10px;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+        
+        .attendance-bar {
+            width: 200px;
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .attendance-fill {
+            height: 100%;
+            background-color: #4caf50;
+            width: 93%;
+            border-radius: 10px;
+            transition: width 0.5s;
+        }
+        
+        .attendance-percentage {
+            margin-left: 10px;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+        
+        /* قسم QR Code */
+        .qr-section {
+            background-color: #f8f9fa;
+            border: 2px solid #1e3c72;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .qr-title {
+            color: #1e3c72;
+            font-size: 22px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .qr-instructions {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+            color: #856404;
+        }
+        
+        .qr-instructions h4 {
+            margin-bottom: 10px;
+            color: #856404;
+        }
+        
+        .qr-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0;
+        }
+        
+        #qrcode {
+            margin: 15px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            width: 200px;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .qr-timer {
+            font-size: 16px;
+            color: #1e3c72;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .qr-data {
+            background-color: #e8f4fd;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-family: monospace;
+            font-size: 14px;
+            color: #1e3c72;
+            text-align: center;
+            max-width: 100%;
+            word-break: break-all;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #1e3c72;
+            color: white;
+            font-weight: bold;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .lecture-cell {
+            background-color: #e8f4fd;
+            position: relative;
+        }
+        
+        .exam-cell {
+            background-color: #ffeaa7;
+            position: relative;
+        }
+        
+        .lecture-cell h4, .exam-cell h4 {
+            color: #1e3c72;
+            margin-bottom: 5px;
+        }
+        
+        .lecture-cell p, .exam-cell p {
+            font-size: 14px;
+            color: #555;
+        }
+        
+        .exam-notice {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 10px 0;
+            text-align: center;
+            color: #856404;
+        }
+        
+        .important-notice {
+            background-color: #ffebee;
+            border: 1px solid #ffcdd2;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+            color: #c62828;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .exam-date-notice {
+            background-color: #e8f5e8;
+            border: 1px solid #4caf50;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+            color: #2e7d32;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .time-slot {
+            background-color: #f0f0f0;
+            font-weight: bold;
+        }
+        
+        .break-cell {
+            background-color: #fff3cd;
+            text-align: center;
+            font-weight: bold;
+            color: #856404;
+        }
+        
+        .dean-signature {
+            text-align: left;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+        
+        .signature {
+            font-family: cursive;
+            font-size: 24px;
+            margin-top: 10px;
+            color: #1e3c72;
+            opacity: 0.7;
+            letter-spacing: 3px;
+        }
+        
+        /* تنسيقات للهواتف المحمولة */
+        @media (max-width: 768px) {
+            table {
+                font-size: 14px;
+            }
+            
+            th, td {
+                padding: 8px 5px;
+            }
+            
+            .login-section {
+                padding: 20px;
+            }
+            
+            .attendance-bar {
+                width: 150px;
+            }
+            
+            .ministry-logo img {
+                height: 60px;
+            }
+            
+            .qr-title {
+                font-size: 18px;
+            }
+            
+            #qrcode {
+                width: 180px;
+                height: 180px;
+            }
+        }
+
+        /* أنماط إضافية للنص الجديد */
+        .military-content {
+            text-align: right;
+            line-height: 1.8;
+        }
+        .military-content h3 {
+            color: #1e3c72;
+            margin: 20px 0 10px;
+            font-size: 22px;
+            border-right: 4px solid #ff9800;
+            padding-right: 10px;
+        }
+        .military-content h4 {
+            color: #2a5298;
+            margin: 15px 0 8px;
+            font-size: 18px;
+        }
+        .military-content p, .military-content li {
+            margin-bottom: 8px;
+        }
+        .military-content ul, .military-content ol {
+            margin-right: 25px;
+            margin-bottom: 15px;
+        }
+        .alert-box {
+            background-color: #ffebee;
+            border-right: 5px solid #c62828;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 6px;
+        }
+        .info-box {
+            background-color: #e8f4fd;
+            border-right: 5px solid #1e3c72;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 6px;
+        }
+        .code-block {
+            background-color: #f5f5f5;
+            padding: 12px;
+            font-family: monospace;
+            font-size: 14px;
+            border-radius: 6px;
+            direction: ltr;
+            text-align: left;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+        .stage-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .stage-item {
+            background-color: #e8f4fd;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        table.grades-table {
+            width: 100%;
+            margin: 15px 0;
+        }
+        table.grades-table th, table.grades-table td {
+            padding: 8px;
+        }
+        /* تنسيق الجدول اليومي المنظم */
+        .military-schedule-table {
+            width: 100%;
+            background-color: #fff;
+            border-collapse: collapse;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .military-schedule-table th {
+            background-color: #1e3c72;
+            color: white;
+            font-weight: bold;
+            padding: 12px 8px;
+            border: 1px solid #2a5298;
+        }
+        .military-schedule-table td {
+            border: 1px solid #ddd;
+            padding: 10px 8px;
+            vertical-align: top;
+            background-color: #fefefe;
+        }
+        .military-schedule-table tr:nth-child(even) td {
+            background-color: #f8f9fc;
+        }
+        .time-col {
+            background-color: #eef2fa;
+            font-weight: bold;
+            width: 22%;
+        }
+        .activity-col {
+            text-align: right;
+        }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- شعار وزارة التعليم العالي -->
+      <div class="ministry-logo">
+        <img src="https://mohesr.gov.eg/images/logo-width.png" alt="وزارة التعليم العالي" />
+      </div>
+      <!-- قسم تسجيل الدخول -->
+      <section class="login-section" id="loginSection">
+        <h1>
+          نظام الحضور والمحاضرات والامتحانات - معهد العباسية
+        </h1>
+        <p>
+          قسم الحاسبات الآلية والعلوم التجارية
+        </p>
+        <div class="info-note">
+          <strong>          ملاحظة:
+</strong>
+          هذه الصفحة تخص طلاب الفرقة الثالثة والرابعة فقط
+        </div>
+        <form class="login-form" id="loginForm">
+          <div class="form-group">
+            <label for="studentId">
+              كود الطالب
+            </label>
+            <input type="text" id="studentId" placeholder="أدخل كود الطالب" required="" />
+          </div>
+          <div class="form-group">
+            <label for="password">
+              كلمة المرور
+            </label>
+            <input type="password" id="password" placeholder="أدخل كلمة المرور" required="" />
+          </div>
+          <button type="submit" class="login-btn">
+            تسجيل الدخول
+          </button>
+          <div class="error-message" id="errorMessage">
+            كود الطالب أو كلمة المرور غير صحيحة
+          </div>
+        </form>
+      </section>
+      <!-- قسم جدول المحاضرات -->
+      <section class="schedule-section" id="scheduleSection">
+        <div class="student-info">
+          <h2>
+            كيرلس صبحي يعقوب عبدالملاك
+          </h2>
+          <p>
+            كود الطالب: 4237169 | الفرقة الثالثة - شعبة المحاسبة
+          </p>
+        </div>
+        <div class="academic-year">
+          العام الدراسي 2025/2026
+        </div>
+        <div class="attendance-indicator">
+          <div class="attendance-text">
+            معدل الالتزام والحضور:
+          </div>
+          <div class="attendance-bar">
+            <div class="attendance-fill">
+            </div>
+          </div>
+          <div class="attendance-percentage">
+            93%
+          </div>
+        </div>
+        <!-- قسم QR Code -->
+        <div class="qr-section">
+          <h3 class="qr-title">
+            مؤشر الحضور في المحاضرات
+          </h3>
+          <div class="qr-instructions">
+            <h4>
+              تعليمات هامة:
+            </h4>
+            <p>
+              يجب مسح رمز الاستجابة السريع (QR Code) بجهاز الدكتور الجامعي في بداية كل محاضرة
+            </p>
+            <p>
+              بدون مسح الرمز، سيتم اعتبارك متخلفاً عن الحضور في هذه المحاضرة
+            </p>
+            <p>
+              <strong>              ملاحظة:
+</strong>
+              يتغير رمز الاستجابة السريع كل 3 ثواني لأسباب أمنية
+            </p>
+            <p>
+              <strong>              تنبيه:
+</strong>
+              كل رمز صالح للاستخدام مرة واحدة فقط ولمدة 3 ثواني
+            </p>
+          </div>
+          <div class="qr-container">
+            <div id="qrcode">
+            </div>
+            <div class="qr-timer" id="qrTimer">
+              يتجدد الرمز خلال:
+              <span id="countdown">              3
+</span>
+              ثانية
+            </div>
+            <div class="qr-data" id="qrData">
+            </div>
+          </div>
+        </div>
+        
+        <!-- تم حذف جدول المحاضرات العادية وإضافة محتوى نظام معسكر التربية العسكرية كما هو مطلوب -->
+        <div class="military-content">
+          <h3>📅 مدة المعسكر</h3>
+          <ul>
+            <li>تاريخ البداية: 20 / 4 / 2026</li>
+            <li>مدة المعسكر: 15 يوم</li>
+            <li>يعتمد النظام على التوقيت العالمي (UTC) لضمان دقة تسجيل الحضور والانصراف</li>
+          </ul>
+          
+          <div class="alert-box">
+            <h4>🚨 تنبيه حالة الحضور</h4>
+            <p>📍 بتاريخ: 22 / 4 / 2026</p>
+            <p>الحالة: غياب كامل (تخلف عن الحضور)</p>
+            <p>الإجراءات المطبقة:</p>
+            <ul>
+              <li>تسجيل يوم غياب رسمي</li>
+              <li>إصدار إنذار أول تلقائي</li>
+            </ul>
+          </div>
+          
+          <h3>🧠 نظام الحضور والانضباط</h3>
+          <ul>
+            <li>يوم غياب واحد → إنذار</li>
+            <li>يومين غياب → حرمان من استكمال الدورة</li>
+            <li>كل 3 مرات تأخير → تُحسب يوم غياب</li>
+          </ul>
+          
+          <h3>🗓️ جدول التربية العسكرية اليومي (منظم)</h3>
+          <!-- جدول فعلي منظم للتربية العسكرية -->
+          <table class="military-schedule-table">
+            <thead>
+              <tr>
+                <th>الموعد</th>
+                <th>النشاط</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="time-col">07:00 – 07:30</td><td class="activity-col">طابور الصباح واللياقة البدنية</td></tr>
+              <tr><td class="time-col">07:30 – 09:30</td><td class="activity-col">تدريبات المشاة والانضباط العسكري</td></tr>
+              <tr><td class="time-col">09:30 – 10:30</td><td class="activity-col">استراحة</td></tr>
+              <tr><td class="time-col">10:30 – 12:30</td><td class="activity-col">تدريب عملي / توجيه عسكري</td></tr>
+              <tr><td class="time-col">12:30 – 14:00</td><td class="activity-col">نشاط تثقيفي عسكري</td></tr>
+              <tr><td class="time-col">14:00 – 14:45</td><td class="activity-col">تقييم يومي وتعليمات</td></tr>
+              <tr><td class="time-col">14:45 – 15:00</td><td class="activity-col">طابور الانصراف</td></tr>
+            </tbody>
+          </table>
+          <p><strong>ملاحظة هامة:</strong> الحضور الساعة 07:00 صباحًا، الحد الأقصى للتأخير 07:15، والانصراف 03:00 مساءً.</p>
+          
+          <h3>📊 نظام التقييم</h3>
+          <table class="grades-table">
+            <thead>
+              <tr><th>البند</th><th>الدرجة</th><th>آلية التقييم</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>الحضور</td><td>40</td><td>خصم 5 درجات لكل تأخير</td></tr>
+              <tr><td>الانضباط</td><td>20</td><td>تقييم القائد</td></tr>
+              <tr><td>البحث</td><td>20</td><td>الالتزام بالتسليم</td></tr>
+              <tr><td>الامتحان</td><td>20</td><td>اختبار نهاية المعسكر</td></tr>
+            </tbody>
+           </table>
+          
+          <h3>⚙️ نظام متابعة الحضور (ثابت)</h3>
+          <div class="alert-box">
+            <p>⚠️ تنبيه تقني مهم:<br>نظام التحقق من الحضور والانصراف الموضح أدناه هو النظام الرسمي المعتمد داخل المنظومة، ولا يُسمح بتعديله أو تغيير منطقه تحت أي ظرف، حيث يعتمد عليه في احتساب الحالة اليومية والتقييم النهائي للطالب.</p>
+          </div>
+          <div class="code-block">
+            function checkAttendance(arrivalTime, leaveTime) {<br>
+            &nbsp;&nbsp;const limitIn = "07:15 AM";<br>
+            &nbsp;&nbsp;const limitOut = "03:00 PM";<br>
+            <br>
+            &nbsp;&nbsp;if (arrivalTime > limitIn) return "تأخير - خصم درجات";<br>
+            &nbsp;&nbsp;if (leaveTime < limitOut) return "انصراف مبكر - يعتبر غياب";<br>
+            &nbsp;&nbsp;return "حضور كامل";<br>
+            }
+          </div>
+          
+          <h3>📈 مراحل المعسكر</h3>
+          <div class="stage-grid">
+            <span class="stage-item">الأيام 1 → 3: التسكين والتجهيز</span>
+            <span class="stage-item">الأيام 4 → 10: التدريب الأساسي</span>
+            <span class="stage-item">الأيام 11 → 13: مراجعة وتقييم</span>
+            <span class="stage-item">اليوم 14: الاختبار النهائي</span>
+            <span class="stage-item">اليوم 15: إعلان النتائج وإنهاء الإجراءات</span>
+          </div>
+          
+         
+        <div class="dean-signature">
+          <p>
+            عميد المعهد
+          </p>
+          <div class="signature">
+          </div>
+        </div>
+      </section>
+    </div>
+    <script>
+      document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const studentId = document.getElementById('studentId').value;
+            const password = document.getElementById('password').value;
+            const errorMessage = document.getElementById('errorMessage');
+            
+            // بيانات تسجيل الدخول الصحيحة
+            const correctStudentId = '4237169';
+            const correctPassword = '21KR@86';
+            
+            // تم إصلاح مشكلة عدم تسجيل الدخول مع الحفاظ الكامل على باقي الكود
+            if (studentId === correctStudentId && password === correctPassword) {
+                // إخفاء قسم تسجيل الدخول وإظهار جدول المحاضرات
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('scheduleSection').style.display = 'block';
+                errorMessage.style.display = 'none';
+                
+                // بدء توليد QR Code
+                startQRCodeGeneration();
+            } else {
+                errorMessage.style.display = 'block';
+            }
+        });
+
+        // دالة لتوليد رمز عشوائي مكون من 14 حرف
+        function generateRandomCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+            let result = '';
+            for (let i = 0; i < 14; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+
+        // دالة لتوليد QR Code ديناميكي
+        function startQRCodeGeneration() {
+            const studentCode = '4237169';
+            let countdown = 3;
+            let timerInterval;
+            let currentRandomCode = generateRandomCode();
+            
+            function generateQRCode() {
+                // توليد رمز عشوائي جديد في كل مرة
+                currentRandomCode = generateRandomCode();
+                
+                // الحصول على التاريخ والوقت الحالي
+                const now = new Date();
+                const date = now.toLocaleDateString('ar-EG');
+                const time = now.toLocaleTimeString('ar-EG');
+                
+                // إنشاء البيانات التي ستكون داخل QR Code
+                const qrData = `STUDENT:${studentCode}|TIME:${time} ${date}|CODE:${currentRandomCode}|INSTITUTE:ALABBASIA`;
+                
+                // عرض البيانات كنص
+                document.getElementById('qrData').textContent = qrData;
+                
+                // إنشاء QR Code باستخدام مكتبة qrcode-generator
+                const qrcodeElement = document.getElementById('qrcode');
+                qrcodeElement.innerHTML = ''; // مسح QR Code السابق
+                
+                // استخدام مكتبة qrcode-generator
+                const typeNumber = 0;
+                const errorCorrectionLevel = 'L';
+                const qr = qrcode(typeNumber, errorCorrectionLevel);
+                qr.addData(qrData);
+                qr.make();
+                
+                // إنشاء عنصر img لعرض QR Code
+                const img = document.createElement('img');
+                img.src = qr.createDataURL(4, 0);
+                img.alt = "QR Code للحضور";
+                img.style.width = '100%';
+                img.style.height = '100%';
+                
+                qrcodeElement.appendChild(img);
+                
+                // إعادة تعيين العد التنازلي
+                countdown = 3;
+                document.getElementById('countdown').textContent = countdown;
+            }
+            
+            // توليد QR Code لأول مرة
+            generateQRCode();
+            
+            // بدء العد التنازلي (3 ثواني)
+            timerInterval = setInterval(function() {
+                countdown--;
+                document.getElementById('countdown').textContent = countdown;
+                
+                if (countdown <= 0) {
+                    generateQRCode();
+                }
+            }, 1000);
+        }
+    </script>
+  </body>
+</html>
